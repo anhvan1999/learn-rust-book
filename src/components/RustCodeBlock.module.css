@@ -1,0 +1,49 @@
+.wrapper {
+  position: relative;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin: 0.9rem 0;
+  box-shadow: var(--shadow-xs);
+}
+
+.compact {
+  margin: 0.65rem 0;
+}
+
+.pre {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.62;
+  color: var(--code-ink);
+  tab-size: 4;
+}
+
+.compact .pre {
+  padding: 0.8rem 1rem;
+  font-size: 0.83rem;
+}
+
+.copyBtn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  padding: 0.24rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--code-border);
+  background: rgba(37, 33, 30, 0.88);
+  color: var(--code-muted);
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.copyBtn:hover {
+  color: var(--code-ink);
+  border-color: #524a42;
+  background: #2f2a26;
+}
