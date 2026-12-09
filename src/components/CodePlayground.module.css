@@ -7,6 +7,50 @@
   box-shadow: var(--shadow-md);
 }
 
+.tabBar {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.55rem 0.75rem 0;
+  background: #171412;
+  border-bottom: 1px solid var(--code-border);
+}
+
+.tabBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.52rem 0.9rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: #9b9187;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.tabBtn:hover {
+  color: #f4eee6;
+}
+
+.tabActive {
+  background: var(--code-bg-header);
+  color: #fffdf9;
+  border-color: var(--code-border);
+  margin-bottom: -1px;
+  padding-bottom: calc(0.52rem + 1px);
+}
+
+.solvedPill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.08rem 0.42rem;
+  border-radius: 99px;
+  background: rgba(82, 183, 136, 0.18);
+  color: #74c69d;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -38,6 +82,72 @@
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--code-ink);
+}
+
+.title code {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f4eee6;
+}
+
+.challengeGoalBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 1.1rem;
+  background: #221d19;
+  border-bottom: 1px solid var(--code-border);
+  font-size: 0.86rem;
+  color: #e9e1d8;
+}
+
+.goalLabel {
+  font-weight: 700;
+  color: #f2845c;
+}
+
+.goalText code {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f4eee6;
+}
+
+.challengeHelpers {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.helperBtn {
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid #433c35;
+  background: #2c2722;
+  color: #dfd6cc;
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.helperBtn:hover {
+  background: #39322c;
+  color: #fffdf9;
+}
+
+.hintDrawer {
+  padding: 0.72rem 1.1rem;
+  background: #2b2316;
+  border-bottom: 1px solid #483b22;
+  color: #f2dfb6;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.hintDrawer code {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #fff6e0;
 }
 
 .actions {

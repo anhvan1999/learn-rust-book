@@ -1,0 +1,113 @@
+.wrapper {
+  margin: 2rem 0;
+  padding: 1.2rem 1.3rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.header {
+  margin-bottom: 0.95rem;
+}
+
+.kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+.paneBroken {
+  border-color: var(--danger-border);
+}
+
+.paneFixed {
+  border-color: var(--success-border);
+}
+
+.paneLabelBad,
+.paneLabelGood {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.15rem;
+}
+
+.paneLabelBad {
+  color: var(--danger);
+}
+
+.paneLabelGood {
+  color: var(--success);
+}
+
+.compilerBox {
+  margin-top: auto;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-callout-err);
+  border-left: 3px solid var(--danger);
+}
+
+.compilerTag {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--danger);
+  margin-bottom: 0.25rem;
+}
+
+.compilerMsg {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  color: var(--ink-primary);
+}
+
+.whyBox {
+  margin-top: auto;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-callout-ok);
+  border-left: 3px solid var(--success);
+  font-size: 0.84rem;
+  line-height: 1.52;
+  color: var(--ink-primary);
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

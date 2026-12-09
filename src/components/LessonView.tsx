@@ -6,6 +6,8 @@ import type { Lesson, Track } from '@/data/types';
 import { useProgress } from '@/context/ProgressContext';
 import { AppShell } from './AppShell';
 import { RustCodeBlock } from './RustCodeBlock';
+import { ConceptDiagram } from './ConceptDiagram';
+import { CodeComparison } from './CodeComparison';
 import { CodePlayground } from './CodePlayground';
 import { MiniQuiz } from './MiniQuiz';
 import { InlineCodeText } from './InlineCodeText';
@@ -19,8 +21,22 @@ interface LessonViewProps {
 }
 
 export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonViewProps) {
-  const { hydrated, isCompleted, toggleCompleted, setLastVisited } = useProgress();
+  const {
+    progress,
+    hydrated,
+    isCompleted,
+    isChallengeSolved,
+    isSandboxRun,
+    toggleCompleted,
+    setLastVisited,
+  } = useProgress();
+
   const done = hydrated && isCompleted(lesson.slug);
+  const challengeDone = hydrated && isChallengeSolved(lesson.slug);
+  const sandboxDone = hydrated && isSandboxRun(lesson.slug);
+  const quizBest = hydrated ? progress.quizScores[lesson.slug] : undefined;
+  const quizPassed =
+    quizBest !== undefined && quizBest >= Math.ceil((lesson.quiz.length * 3) / 4);
 
   useEffect(() => {
     setLastVisited(lesson.slug);
@@ -34,13 +50,15 @@ export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonView
           <span aria-hidden="true">/</span>
           <span>{track.shortTitle}</span>
           <span aria-hidden="true">/</span>
-          <span className={styles.crumbCurrent}>Chapter {lesson.chapterNumber}</span>
+          <span>Ch {lesson.chapterNumber}: {lesson.chapterTitle}</span>
+          <span aria-hidden="true">/</span>
+          <span className={styles.crumbCurrent}>Section {lesson.sectionCode}</span>
         </nav>
 
         <header className={styles.header}>
           <div className={styles.metaRow}>
             <span className={styles.chapterPill}>
-              Chapter {lesson.chapterNumber} · {lesson.readMinutes} min read
+              Section {lesson.sectionCode} · {lesson.readMinutes} min deep dive
             </span>
 
             <div className={styles.metaActions}>
@@ -50,7 +68,7 @@ export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonView
                 rel="noopener noreferrer"
                 className={styles.bookRefLink}
               >
-                Official Ch {lesson.chapterNumber} ↗
+                Rust Book {lesson.sectionCode} ↗
               </a>
               <button
                 type="button"
@@ -63,8 +81,37 @@ export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonView
             </div>
           </div>
 
-          <h1 className={styles.title}>{lesson.title}</h1>
-          <p className={styles.subtitle}>{lesson.subtitle}</p>
+          <h1 className={styles.title}>
+            <InlineCodeText text={lesson.title} />
+          </h1>
+          <p className={styles.subtitle}>
+            <InlineCodeText text={lesson.subtitle} />
+          </p>
+
+          <div className={styles.masteryStrip} aria-label="Section mastery checklist">
+            <span className={`${styles.stepPill} ${styles.stepDone}`}>
+              ✓ Reading ({lesson.readMinutes}m)
+            </span>
+            <a
+              href="#interactive-playground"
+              className={`${styles.stepPill} ${sandboxDone ? styles.stepDone : ''}`}
+            >
+              {sandboxDone ? '✓' : '○'} Sandbox Run
+            </a>
+            <a
+              href="#interactive-playground"
+              className={`${styles.stepPill} ${challengeDone ? styles.stepDone : ''}`}
+            >
+              {challengeDone ? '✓' : '○'} Fix-the-Bug Challenge
+            </a>
+            <a
+              href="#mini-quiz"
+              className={`${styles.stepPill} ${quizPassed ? styles.stepDone : ''}`}
+            >
+              {quizPassed ? '✓' : '○'} Quiz{' '}
+              {quizBest !== undefined ? `(${quizBest}/${lesson.quiz.length})` : `(0/${lesson.quiz.length})`}
+            </a>
+          </div>
         </header>
 
         <section className={styles.bigIdea} aria-label="The Big Idea">
@@ -73,6 +120,15 @@ export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonView
             <InlineCodeText text={lesson.bigIdea} />
           </p>
         </section>
+
+        <section className={styles.underTheHood} aria-label="Under the Hood">
+          <span className={styles.hoodLabel}>Under the Hood · Why Rust Works This Way</span>
+          <p className={styles.hoodText}>
+            <InlineCodeText text={lesson.underTheHood} />
+          </p>
+        </section>
+
+        {lesson.diagram && <ConceptDiagram id={lesson.diagram} />}
 
         <div className={styles.sections}>
           {lesson.sections.map((section, idx) => (
@@ -97,6 +153,8 @@ export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonView
           ))}
         </div>
 
+        <CodeComparison item={lesson.comparison} />
+
         <aside className={styles.watchOut} aria-label="Common compiler trap">
           <span className={styles.watchOutLabel}>
             Watch Out · <InlineCodeText text={lesson.watchOut.title} />
@@ -106,7 +164,12 @@ export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonView
           </p>
         </aside>
 
-        <CodePlayground key={lesson.slug} lessonSlug={lesson.slug} config={lesson.playground} />
+        <CodePlayground
+          key={lesson.slug}
+          lessonSlug={lesson.slug}
+          config={lesson.playground}
+          challenge={lesson.challenge}
+        />
 
         <MiniQuiz
           key={lesson.slug}
@@ -115,12 +178,12 @@ export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonView
           nextLesson={nextLesson}
         />
 
-        <nav className={styles.pager} aria-label="Chapter navigation">
+        <nav className={styles.pager} aria-label="Section navigation">
           {prevLesson ? (
             <Link href={`/lesson/${prevLesson.slug}`} className={styles.pagerCard}>
-              <span className={styles.pagerDir}>← Previous</span>
+              <span className={styles.pagerDir}>← Previous ({prevLesson.sectionCode})</span>
               <span className={styles.pagerTitle}>
-                Ch {prevLesson.chapterNumber}: {prevLesson.title}
+                <InlineCodeText text={prevLesson.title} />
               </span>
             </Link>
           ) : (
@@ -135,15 +198,15 @@ export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonView
               href={`/lesson/${nextLesson.slug}`}
               className={`${styles.pagerCard} ${styles.pagerRight}`}
             >
-              <span className={styles.pagerDir}>Next Chapter →</span>
+              <span className={styles.pagerDir}>Next ({nextLesson.sectionCode}) →</span>
               <span className={styles.pagerTitle}>
-                Ch {nextLesson.chapterNumber}: {nextLesson.title}
+                <InlineCodeText text={nextLesson.title} />
               </span>
             </Link>
           ) : (
-            <Link href="/" className={`${styles.pagerCard} ${styles.pagerRight}`}>
-              <span className={styles.pagerDir}>Finished! →</span>
-              <span className={styles.pagerTitle}>Review Full Syllabus</span>
+            <Link href="/progress" className={`${styles.pagerCard} ${styles.pagerRight}`}>
+              <span className={styles.pagerDir}>Book Complete! →</span>
+              <span className={styles.pagerTitle}>View Full Progress &amp; Mastery</span>
             </Link>
           )}
         </nav>

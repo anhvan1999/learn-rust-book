@@ -3,7 +3,9 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  CHAPTERS,
   LESSONS,
+  TOTAL_CHAPTERS,
   TOTAL_LESSONS,
   TOTAL_QUIZ_QUESTIONS,
   TRACKS,
@@ -12,16 +14,22 @@ import {
 import type { TrackId } from '@/data/types';
 import { useProgress } from '@/context/ProgressContext';
 import { AppShell } from './AppShell';
+import { InlineCodeText } from './InlineCodeText';
 import styles from '@/app/page.module.css';
 
 export function SyllabusView() {
-  const { progress, hydrated, isCompleted } = useProgress();
+  const { progress, hydrated, streakDays, isCompleted, isChallengeSolved } = useProgress();
   const [selectedTrack, setSelectedTrack] = useState<'all' | TrackId>('all');
 
   const completedCount = hydrated ? progress.completedSlugs.length : 0;
+  const challengesSolved = hydrated ? progress.challengeSolvedSlugs.length : 0;
   const totalQuizEarned = hydrated
     ? Object.values(progress.quizScores).reduce((sum, score) => sum + score, 0)
     : 0;
+  const completedChapters = hydrated
+    ? CHAPTERS.filter((ch) => ch.lessons.every((l) => isCompleted(l.slug))).length
+    : 0;
+  const overallPercent = Math.round((completedCount / TOTAL_LESSONS) * 100);
 
   const resumeLesson = useMemo(() => {
     if (!hydrated) return LESSONS[0];
@@ -45,15 +53,16 @@ export function SyllabusView() {
       <div className={styles.page}>
         <section className={styles.hero} aria-labelledby="hero-title">
           <p className={styles.editionLine}>
-            Based on The Rust Programming Language · 2024 Edition
+            Deep Companion to The Rust Programming Language · 2024 Edition
           </p>
           <h1 id="hero-title" className={styles.heroTitle}>
-            Learn Rust in focused, bite-sized chapters.
+            Master Rust deeply—without drowning in dense prose.
           </h1>
           <p className={styles.heroLead}>
-            All 21 chapters of the official Rust Book distilled into 3–5 minute lessons with
-            plain-English mental models, runnable Rust 2024 code sandboxes, and a quick mini-quiz
-            at the end of every chapter.
+            All {TOTAL_CHAPTERS} chapters broken into {TOTAL_LESSONS} focused sub-lessons with{' '}
+            <strong>Under-the-Hood</strong> memory explanations, 14 visual models, side-by-side{' '}
+            <code>rustc</code> error walkthroughs, interactive <strong>Fix-the-Bug</strong>{' '}
+            challenges, and {TOTAL_QUIZ_QUESTIONS} quiz questions with personal progress tracking.
           </p>
 
           <div className={styles.heroActions}>
@@ -63,17 +72,12 @@ export function SyllabusView() {
               className={styles.primaryCta}
             >
               {hasStarted
-                ? `Continue Ch ${resumeLesson.chapterNumber}: ${resumeLesson.title} →`
-                : 'Start Chapter 1: Getting Started →'}
+                ? `Continue ${resumeLesson.sectionCode}: ${resumeLesson.title.replace(/`/g, '')} →`
+                : 'Start Section 1.1: rustc, main() & Macros →'}
             </Link>
-            <a
-              href="https://doc.rust-lang.org/stable/book/index.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.secondaryCta}
-            >
-              Read Official Rust Book ↗
-            </a>
+            <Link href="/progress" className={styles.secondaryCta}>
+              Progress &amp; Weak Spots ({overallPercent}%)
+            </Link>
           </div>
 
           <div className={styles.statsStrip}>
@@ -81,20 +85,40 @@ export function SyllabusView() {
               <span className={styles.statValue}>
                 {completedCount} / {TOTAL_LESSONS}
               </span>
-              <span className={styles.statLabel}>Chapters completed</span>
+              <span className={styles.statLabel}>Sub-lessons done</span>
+            </div>
+            <div className={styles.statDivider} aria-hidden="true" />
+            <div className={styles.statItem}>
+              <span className={styles.statValue}>
+                {completedChapters} / {TOTAL_CHAPTERS}
+              </span>
+              <span className={styles.statLabel}>Chapters mastered</span>
+            </div>
+            <div className={styles.statDivider} aria-hidden="true" />
+            <div className={styles.statItem}>
+              <span className={styles.statValue}>
+                {challengesSolved} / {TOTAL_LESSONS}
+              </span>
+              <span className={styles.statLabel}>Bug challenges solved</span>
             </div>
             <div className={styles.statDivider} aria-hidden="true" />
             <div className={styles.statItem}>
               <span className={styles.statValue}>
                 {totalQuizEarned} / {TOTAL_QUIZ_QUESTIONS}
               </span>
-              <span className={styles.statLabel}>Quiz answers mastered</span>
+              <span className={styles.statLabel}>Quiz answers</span>
             </div>
-            <div className={styles.statDivider} aria-hidden="true" />
-            <div className={styles.statItem}>
-              <span className={styles.statValue}>~90 min</span>
-              <span className={styles.statLabel}>Full-book guided pace</span>
-            </div>
+            {hydrated && streakDays > 0 && (
+              <>
+                <div className={styles.statDivider} aria-hidden="true" />
+                <div className={styles.statItem}>
+                  <span className={styles.statValue}>
+                    {streakDays} day{streakDays === 1 ? '' : 's'}
+                  </span>
+                  <span className={styles.statLabel}>Study streak</span>
+                </div>
+              </>
+            )}
           </div>
         </section>
 
@@ -107,7 +131,7 @@ export function SyllabusView() {
               className={`${styles.filterTab} ${selectedTrack === 'all' ? styles.filterActive : ''}`}
               onClick={() => setSelectedTrack('all')}
             >
-              All 21 Chapters
+              All 21 Chapters ({TOTAL_LESSONS} lessons)
             </button>
             {TRACKS.map((track) => (
               <button
@@ -125,10 +149,12 @@ export function SyllabusView() {
 
           <div className={styles.trackList}>
             {visibleTracks.map((track) => {
-              const trackLessons = LESSONS.filter((l) => l.trackId === track.id);
+              const trackChapters = CHAPTERS.filter((ch) => ch.trackId === track.id);
+              const trackLessons = trackChapters.flatMap((ch) => ch.lessons);
               const trackDone = hydrated
                 ? trackLessons.filter((l) => isCompleted(l.slug)).length
                 : 0;
+              const trackPct = Math.round((trackDone / trackLessons.length) * 100);
 
               return (
                 <div key={track.id} className={styles.trackSection}>
@@ -138,49 +164,81 @@ export function SyllabusView() {
                       <h2 className={styles.trackTitle}>{track.title}</h2>
                       <p className={styles.trackDesc}>{track.description}</p>
                     </div>
-                    <span className={styles.trackProgress}>
-                      {trackDone}/{trackLessons.length} done
-                    </span>
+                    <div className={styles.trackProgressBox}>
+                      <span className={styles.trackProgress}>
+                        {trackDone}/{trackLessons.length} lessons ({trackPct}%)
+                      </span>
+                      <span className={styles.trackBar}>
+                        <span className={styles.trackBarFill} style={{ width: `${trackPct}%` }} />
+                      </span>
+                    </div>
                   </div>
 
-                  <div className={styles.cardGrid}>
-                    {trackLessons.map((lesson) => {
-                      const done = hydrated && isCompleted(lesson.slug);
-                      const best = hydrated ? progress.quizScores[lesson.slug] : undefined;
+                  <div className={styles.chapterGrid}>
+                    {trackChapters.map((chapter) => {
+                      const chDone = hydrated
+                        ? chapter.lessons.filter((l) => isCompleted(l.slug)).length
+                        : 0;
+                      const chComplete = chDone === chapter.lessons.length;
 
                       return (
-                        <Link
-                          key={lesson.slug}
-                          href={`/lesson/${lesson.slug}`}
-                          className={`${styles.card} ${done ? styles.cardDone : ''}`}
+                        <div
+                          key={chapter.chapterNumber}
+                          className={`${styles.chapterCard} ${chComplete ? styles.chapterCardDone : ''}`}
                         >
-                          <div className={styles.cardTop}>
-                            <span className={styles.chapterNum}>
-                              Chapter {lesson.chapterNumber}
-                            </span>
-                            <span className={styles.cardMeta}>
-                              {done ? (
-                                <span className={styles.donePill}>✓ Completed</span>
-                              ) : (
-                                `${lesson.readMinutes} min`
-                              )}
-                            </span>
-                          </div>
-                          <h3 className={styles.cardTitle}>{lesson.title}</h3>
-                          <p className={styles.cardSubtitle}>{lesson.subtitle}</p>
-                          <div className={styles.cardFooter}>
-                            <span className={styles.cardTag}>
-                              Code + {lesson.quiz.length}-Q Quiz
-                            </span>
-                            {best !== undefined ? (
-                              <span className={styles.cardScore}>
-                                Quiz: {best}/{lesson.quiz.length}
+                          <div className={styles.chapterCardHead}>
+                            <div>
+                              <span className={styles.chapterNum}>
+                                Chapter {chapter.chapterNumber}
                               </span>
-                            ) : (
-                              <span className={styles.cardArrow}>Read lesson →</span>
-                            )}
+                              <h3 className={styles.chapterCardTitle}>{chapter.chapterTitle}</h3>
+                            </div>
+                            <span
+                              className={`${styles.chapterStatus} ${chComplete ? styles.donePill : ''}`}
+                            >
+                              {chComplete
+                                ? '✓ Mastered'
+                                : `${chDone}/${chapter.lessons.length} done`}
+                            </span>
                           </div>
-                        </Link>
+
+                          <ul className={styles.subLessonList}>
+                            {chapter.lessons.map((lesson) => {
+                              const done = hydrated && isCompleted(lesson.slug);
+                              const solved = hydrated && isChallengeSolved(lesson.slug);
+                              const best = hydrated ? progress.quizScores[lesson.slug] : undefined;
+
+                              return (
+                                <li key={lesson.slug}>
+                                  <Link
+                                    href={`/lesson/${lesson.slug}`}
+                                    className={styles.subLessonRow}
+                                  >
+                                    <span
+                                      className={`${styles.subBadge} ${done ? styles.subBadgeDone : ''}`}
+                                    >
+                                      {done ? '✓' : lesson.sectionCode}
+                                    </span>
+                                    <div className={styles.subInfo}>
+                                      <span className={styles.subTitle}>
+                                        <InlineCodeText text={lesson.title} />
+                                      </span>
+                                      <span className={styles.subMeta}>
+                                        {lesson.readMinutes}m
+                                        {lesson.diagram ? ' · Visual Model' : ''}
+                                        {solved ? ' · ✓ Bug Fixed' : ' · Bug Challenge'}
+                                        {best !== undefined
+                                          ? ` · Quiz ${best}/${lesson.quiz.length}`
+                                          : ` · ${lesson.quiz.length}-Q Quiz`}
+                                      </span>
+                                    </div>
+                                    <span className={styles.subArrow}>→</span>
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
                       );
                     })}
                   </div>

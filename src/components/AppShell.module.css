@@ -23,7 +23,7 @@
 .headerRight {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 .menuBtn {
@@ -75,14 +75,32 @@
   font-weight: 500;
 }
 
+.streakPill {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 0.28rem 0.58rem;
+  border-radius: 99px;
+  background: var(--bg-callout-warn);
+  color: var(--warn);
+  border: 1px solid var(--warn-border);
+}
+
 .progressPill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.48rem;
   padding: 0.3rem 0.65rem;
   border-radius: 99px;
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.progressPill:hover,
+.progressPillActive {
+  border-color: var(--accent-border);
+  background: var(--bg-callout-rust);
 }
 
 .progressText {
@@ -106,6 +124,21 @@
   background: var(--accent);
   border-radius: 99px;
   transition: width 0.25s ease;
+}
+
+.weakDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--danger);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
 }
 
 .bookLink {
@@ -147,7 +180,7 @@
 }
 
 .sidebar {
-  width: var(--sidebar-width);
+  width: 312px;
   flex-shrink: 0;
   position: sticky;
   top: var(--header-height);
@@ -169,7 +202,7 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--ink-primary);
   transition: border-color 0.15s ease;
 }
@@ -186,17 +219,25 @@
 .nav {
   flex: 1;
   overflow-y: auto;
-  padding: 0.75rem 0.7rem 1.5rem;
+  padding: 0.7rem 0.7rem 1.75rem;
+}
+
+.topLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.95rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .homeLink {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.52rem 0.7rem;
-  margin-bottom: 0.85rem;
+  padding: 0.48rem 0.68rem;
   border-radius: var(--radius-sm);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--ink-primary);
   transition: background-color 0.15s ease;
@@ -208,24 +249,34 @@
 
 .homeCount {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--ink-muted);
 }
 
+.weakPill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 99px;
+  background: var(--bg-callout-err);
+  color: var(--danger);
+}
+
 .trackGroup + .trackGroup {
-  margin-top: 1.05rem;
+  margin-top: 1.25rem;
 }
 
 .trackHeading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.25rem 0.6rem 0.35rem;
-  font-size: 0.72rem;
-  font-weight: 700;
+  padding: 0.25rem 0.5rem 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--ink-muted);
+  color: var(--accent);
 }
 
 .trackRange {
@@ -233,24 +284,47 @@
   font-weight: 500;
   text-transform: none;
   letter-spacing: 0;
+  color: var(--ink-muted);
+}
+
+.chapterBlock + .chapterBlock {
+  margin-top: 0.6rem;
+}
+
+.chapterSubHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.chapterCount {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
 }
 
 .lessonList {
   list-style: none;
-  margin: 0;
+  margin: 0.1rem 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
+  gap: 0.14rem;
 }
 
 .lessonLink {
   display: flex;
   align-items: center;
-  gap: 0.58rem;
-  padding: 0.46rem 0.6rem;
+  gap: 0.5rem;
+  padding: 0.4rem 0.52rem;
   border-radius: var(--radius-sm);
-  font-size: 0.845rem;
+  font-size: 0.81rem;
   color: var(--ink-secondary);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -276,11 +350,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  min-width: 28px;
+  height: 20px;
+  padding: 0 3px;
+  border-radius: 5px;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 600;
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
@@ -303,7 +378,7 @@
 .scoreMini {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: var(--ink-muted);
 }
 
@@ -375,7 +450,8 @@
     display: inline-flex;
   }
 
-  .bookLink {
+  .bookLink,
+  .streakPill {
     display: none;
   }
 

@@ -1,5 +1,5 @@
 .page {
-  max-width: 940px;
+  max-width: 980px;
   margin: 0 auto;
 }
 
@@ -25,13 +25,13 @@
   line-height: 1.12;
   letter-spacing: -0.028em;
   color: var(--ink-primary);
-  max-width: 19ch;
+  max-width: 21ch;
 }
 
 .heroLead {
   margin: 1rem 0 0;
-  max-width: 62ch;
-  font-size: 1.04rem;
+  max-width: 66ch;
+  font-size: 1.02rem;
   line-height: 1.68;
   color: var(--ink-secondary);
 }
@@ -83,7 +83,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.15rem;
   padding: 0.9rem 1.25rem;
   border-radius: var(--radius-md);
   background: var(--bg-surface);
@@ -99,13 +99,13 @@
 
 .statValue {
   font-family: var(--font-mono);
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--ink-primary);
 }
 
 .statLabel {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--ink-muted);
 }
 
@@ -156,7 +156,7 @@
 .trackList {
   display: flex;
   flex-direction: column;
-  gap: 2.6rem;
+  gap: 2.75rem;
 }
 
 .trackHeader {
@@ -164,8 +164,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1.15rem;
+  gap: 0.85rem;
+  margin-bottom: 1.2rem;
 }
 
 .trackMeta {
@@ -189,117 +189,182 @@
 
 .trackDesc {
   margin: 0.35rem 0 0;
-  max-width: 62ch;
-  font-size: 0.92rem;
+  max-width: 64ch;
+  font-size: 0.91rem;
   color: var(--ink-secondary);
+}
+
+.trackProgressBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  min-width: 150px;
 }
 
 .trackProgress {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  color: var(--ink-muted);
-  padding: 0.25rem 0.65rem;
+  color: var(--ink-secondary);
+}
+
+.trackBar {
+  width: 100%;
+  height: 7px;
   border-radius: 99px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background: var(--border-subtle);
+  overflow: hidden;
 }
 
-.cardGrid {
+.trackBarFill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+
+.chapterGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-  gap: 0.95rem;
+  grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+  gap: 1rem;
 }
 
-.card {
+.chapterCard {
   display: flex;
   flex-direction: column;
-  padding: 1.15rem 1.2rem;
+  padding: 1.1rem 1.15rem;
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-xs);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
-  border-color: var(--border-strong);
-}
-
-.cardDone {
+.chapterCardDone {
   border-color: var(--success-border);
 }
 
-.cardTop {
+.chapterCardHead {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  gap: 0.6rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .chapterNum {
+  display: block;
   font-family: var(--font-mono);
-  font-size: 0.73rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 700;
   color: var(--accent);
 }
 
-.cardMeta {
+.chapterCardTitle {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.chapterStatus {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 0.2rem 0.52rem;
+  border-radius: 99px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.donePill {
+  background: var(--bg-callout-ok);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.subLessonList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.subLessonRow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.52rem 0.6rem;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease;
+}
+
+.subLessonRow:hover {
+  background: var(--bg-callout-rust);
+}
+
+.subBadge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 24px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.subBadgeDone {
+  background: var(--bg-callout-ok);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.subInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.subTitle {
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.subMeta {
   font-size: 0.74rem;
   color: var(--ink-muted);
 }
 
-.donePill {
-  color: var(--success);
-  font-weight: 600;
-}
-
-.cardTitle {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1.1rem;
-  font-weight: 600;
-  line-height: 1.28;
-  letter-spacing: -0.01em;
-  color: var(--ink-primary);
-}
-
-.cardSubtitle {
-  margin: 0.45rem 0 1rem;
-  font-size: 0.87rem;
-  line-height: 1.5;
-  color: var(--ink-secondary);
-  flex: 1;
-}
-
-.cardFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.72rem;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 0.78rem;
-}
-
-.cardTag {
-  color: var(--ink-muted);
-}
-
-.cardScore {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--success);
-}
-
-.cardArrow {
+.subArrow {
+  flex-shrink: 0;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--accent);
 }
 
 @media (max-width: 600px) {
+  .chapterGrid {
+    grid-template-columns: 1fr;
+  }
+
   .statsStrip {
     width: 100%;
     gap: 0.9rem;
@@ -307,5 +372,9 @@
 
   .statDivider {
     display: none;
+  }
+
+  .trackProgressBox {
+    align-items: flex-start;
   }
 }

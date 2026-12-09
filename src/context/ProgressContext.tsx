@@ -12,18 +12,95 @@ export type ThemeMode = 'light' | 'dark';
 
 export interface StoredProgress {
   completedSlugs: string[];
+  readSlugs: string[];
+  sandboxRunSlugs: string[];
+  challengeSolvedSlugs: string[];
   quizScores: Record<string, number>;
+  missedQuestionIds: string[];
+  studyDates: string[];
   lastVisitedSlug: string | null;
 }
 
-const STORAGE_KEY = 'rust-in-bites:v1';
+const STORAGE_KEY = 'rust-in-bites:v2';
 const THEME_KEY = 'rust-in-bites:theme';
 
 const DEFAULT_PROGRESS: StoredProgress = {
   completedSlugs: [],
+  readSlugs: [],
+  sandboxRunSlugs: [],
+  challengeSolvedSlugs: [],
   quizScores: {},
+  missedQuestionIds: [],
+  studyDates: [],
   lastVisitedSlug: null,
 };
+
+function todayIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function computeStreakDays(dates: string[]): number {
+  if (dates.length === 0) return 0;
+  const unique = new Set(dates);
+  const cursor = new Date();
+  cursor.setHours(12, 0, 0, 0);
+
+  const fmt = (dt: Date) =>
+    `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+
+  // Allow streak to continue if user studied today OR yesterday
+  if (!unique.has(fmt(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+    if (!unique.has(fmt(cursor))) return 0;
+  }
+
+  let streak = 0;
+  while (unique.has(fmt(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function withTodayLogged(dates: string[]): string[] {
+  const today = todayIsoDate();
+  return dates.includes(today) ? dates : [...dates, today];
+}
+
+function addUnique(list: string[], item: string): string[] {
+  return list.includes(item) ? list : [...list, item];
+}
+
+function sanitizeStringArray(val: unknown): string[] {
+  return Array.isArray(val) ? val.filter((v): v is string => typeof v === 'string') : [];
+}
+
+function normalizeProgress(rawObj: unknown): StoredProgress {
+  if (!rawObj || typeof rawObj !== 'object') return DEFAULT_PROGRESS;
+  const p = rawObj as Record<string, unknown>;
+  const quizScores: Record<string, number> = {};
+  if (p.quizScores && typeof p.quizScores === 'object') {
+    for (const [k, v] of Object.entries(p.quizScores as Record<string, unknown>)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v >= 0) {
+        quizScores[k] = v;
+      }
+    }
+  }
+  return {
+    completedSlugs: sanitizeStringArray(p.completedSlugs),
+    readSlugs: sanitizeStringArray(p.readSlugs),
+    sandboxRunSlugs: sanitizeStringArray(p.sandboxRunSlugs),
+    challengeSolvedSlugs: sanitizeStringArray(p.challengeSolvedSlugs),
+    quizScores,
+    missedQuestionIds: sanitizeStringArray(p.missedQuestionIds),
+    studyDates: sanitizeStringArray(p.studyDates),
+    lastVisitedSlug: typeof p.lastVisitedSlug === 'string' ? p.lastVisitedSlug : null,
+  };
+}
 
 const listeners = new Set<() => void>();
 let cachedProgressRaw: string | null | undefined;
@@ -61,13 +138,7 @@ function getProgressSnapshot(): StoredProgress {
       cachedProgressValue = DEFAULT_PROGRESS;
       return cachedProgressValue;
     }
-    const parsed = JSON.parse(raw) as Partial<StoredProgress>;
-    cachedProgressValue = {
-      completedSlugs: Array.isArray(parsed.completedSlugs) ? parsed.completedSlugs : [],
-      quizScores:
-        parsed.quizScores && typeof parsed.quizScores === 'object' ? parsed.quizScores : {},
-      lastVisitedSlug: typeof parsed.lastVisitedSlug === 'string' ? parsed.lastVisitedSlug : null,
-    };
+    cachedProgressValue = normalizeProgress(JSON.parse(raw));
     return cachedProgressValue;
   } catch {
     return DEFAULT_PROGRESS;
@@ -121,12 +192,20 @@ interface ProgressContextValue {
   progress: StoredProgress;
   hydrated: boolean;
   theme: ThemeMode;
+  streakDays: number;
   toggleTheme: () => void;
   isCompleted: (slug: string) => boolean;
+  isChallengeSolved: (slug: string) => boolean;
+  isSandboxRun: (slug: string) => boolean;
   toggleCompleted: (slug: string) => void;
   markCompleted: (slug: string) => void;
+  markSandboxRun: (slug: string) => void;
+  markChallengeSolved: (slug: string) => void;
+  recordQuestionOutcome: (questionId: string, correct: boolean) => void;
   recordQuizScore: (slug: string, score: number, total: number) => void;
   setLastVisited: (slug: string) => void;
+  exportProgressJson: () => string;
+  importProgressJson: (jsonText: string) => { ok: boolean; error?: string };
   resetProgress: () => void;
 }
 
@@ -143,6 +222,11 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     subscribe,
     getHydratedSnapshot,
     getServerHydratedSnapshot,
+  );
+
+  const streakDays = useMemo(
+    () => (hydrated ? computeStreakDays(progress.studyDates) : 0),
+    [hydrated, progress.studyDates],
   );
 
   const toggleTheme = useCallback(() => {
@@ -162,12 +246,23 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     [progress.completedSlugs],
   );
 
+  const isChallengeSolved = useCallback(
+    (slug: string) => progress.challengeSolvedSlugs.includes(slug),
+    [progress.challengeSolvedSlugs],
+  );
+
+  const isSandboxRun = useCallback(
+    (slug: string) => progress.sandboxRunSlugs.includes(slug),
+    [progress.sandboxRunSlugs],
+  );
+
   const markCompleted = useCallback((slug: string) => {
     const prev = getProgressSnapshot();
-    if (prev.completedSlugs.includes(slug)) return;
     writeProgress({
       ...prev,
-      completedSlugs: [...prev.completedSlugs, slug],
+      completedSlugs: addUnique(prev.completedSlugs, slug),
+      readSlugs: addUnique(prev.readSlugs, slug),
+      studyDates: withTodayLogged(prev.studyDates),
     });
   }, []);
 
@@ -177,21 +272,53 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     const completedSlugs = exists
       ? prev.completedSlugs.filter((s) => s !== slug)
       : [...prev.completedSlugs, slug];
-    writeProgress({ ...prev, completedSlugs });
+    writeProgress({
+      ...prev,
+      completedSlugs,
+      studyDates: exists ? prev.studyDates : withTodayLogged(prev.studyDates),
+    });
+  }, []);
+
+  const markSandboxRun = useCallback((slug: string) => {
+    const prev = getProgressSnapshot();
+    writeProgress({
+      ...prev,
+      sandboxRunSlugs: addUnique(prev.sandboxRunSlugs, slug),
+      studyDates: withTodayLogged(prev.studyDates),
+    });
+  }, []);
+
+  const markChallengeSolved = useCallback((slug: string) => {
+    const prev = getProgressSnapshot();
+    writeProgress({
+      ...prev,
+      challengeSolvedSlugs: addUnique(prev.challengeSolvedSlugs, slug),
+      studyDates: withTodayLogged(prev.studyDates),
+    });
+  }, []);
+
+  const recordQuestionOutcome = useCallback((questionId: string, correct: boolean) => {
+    const prev = getProgressSnapshot();
+    const missedQuestionIds = correct
+      ? prev.missedQuestionIds.filter((id) => id !== questionId)
+      : addUnique(prev.missedQuestionIds, questionId);
+    writeProgress({
+      ...prev,
+      missedQuestionIds,
+      studyDates: withTodayLogged(prev.studyDates),
+    });
   }, []);
 
   const recordQuizScore = useCallback((slug: string, score: number, total: number) => {
     const prev = getProgressSnapshot();
     const existing = prev.quizScores[slug] ?? -1;
     const bestScore = Math.max(existing, score);
-    const passed = total > 0 && score >= Math.ceil((total * 2) / 3);
-    const completedSlugs =
-      passed && !prev.completedSlugs.includes(slug)
-        ? [...prev.completedSlugs, slug]
-        : prev.completedSlugs;
+    const passed = total > 0 && score >= Math.ceil((total * 3) / 4);
     writeProgress({
       ...prev,
-      completedSlugs,
+      completedSlugs: passed ? addUnique(prev.completedSlugs, slug) : prev.completedSlugs,
+      readSlugs: addUnique(prev.readSlugs, slug),
+      studyDates: withTodayLogged(prev.studyDates),
       quizScores: {
         ...prev.quizScores,
         [slug]: bestScore,
@@ -201,8 +328,28 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   const setLastVisited = useCallback((slug: string) => {
     const prev = getProgressSnapshot();
-    if (prev.lastVisitedSlug === slug) return;
-    writeProgress({ ...prev, lastVisitedSlug: slug });
+    if (prev.lastVisitedSlug === slug && prev.readSlugs.includes(slug)) return;
+    writeProgress({
+      ...prev,
+      lastVisitedSlug: slug,
+      readSlugs: addUnique(prev.readSlugs, slug),
+      studyDates: withTodayLogged(prev.studyDates),
+    });
+  }, []);
+
+  const exportProgressJson = useCallback(() => {
+    return JSON.stringify(getProgressSnapshot(), null, 2);
+  }, []);
+
+  const importProgressJson = useCallback((jsonText: string) => {
+    try {
+      const parsed: unknown = JSON.parse(jsonText);
+      const normalized = normalizeProgress(parsed);
+      writeProgress(normalized);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Invalid JSON format. Please paste an exported progress backup.' };
+    }
   }, []);
 
   const resetProgress = useCallback(() => {
@@ -221,24 +368,40 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       progress,
       hydrated,
       theme,
+      streakDays,
       toggleTheme,
       isCompleted,
+      isChallengeSolved,
+      isSandboxRun,
       toggleCompleted,
       markCompleted,
+      markSandboxRun,
+      markChallengeSolved,
+      recordQuestionOutcome,
       recordQuizScore,
       setLastVisited,
+      exportProgressJson,
+      importProgressJson,
       resetProgress,
     }),
     [
       progress,
       hydrated,
       theme,
+      streakDays,
       toggleTheme,
       isCompleted,
+      isChallengeSolved,
+      isSandboxRun,
       toggleCompleted,
       markCompleted,
+      markSandboxRun,
+      markChallengeSolved,
+      recordQuestionOutcome,
       recordQuizScore,
       setLastVisited,
+      exportProgressJson,
+      importProgressJson,
       resetProgress,
     ],
   );

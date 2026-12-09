@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
     return { title: 'Lesson Not Found' };
   }
   return {
-    title: `Ch ${lesson.chapterNumber}: ${lesson.title}`,
-    description: `${lesson.subtitle} Includes interactive Rust 2024 code playground and a ${lesson.quiz.length}-question mini-quiz.`,
+    title: `${lesson.sectionCode}: ${lesson.title.replace(/`/g, '')}`,
+    description: `${lesson.subtitle} Deep Rust 2024 walkthrough with visual models, Fix-the-Bug challenge, and ${lesson.quiz.length}-question quiz.`,
   };
 }
 

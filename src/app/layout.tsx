@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: '%s · Rust in Bites',
   },
   description:
-    'A self-study interactive companion to The Rust Programming Language (2024 Edition) with 21 bite-sized lessons, runnable Rust Playground snippets, and 63 mini-quiz questions.',
+    'A deep, crystal-clear interactive companion to The Rust Programming Language (2024 Edition): 43 sub-lessons across all 21 chapters with visual models, rustc error walkthroughs, Fix-the-Bug challenges, 172 quiz questions, and mastery progress tracking.',
 };
 
 const themeInitScript = `

@@ -17,7 +17,7 @@ interface MiniQuizProps {
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 export function MiniQuiz({ lessonSlug, questions, nextLesson }: MiniQuizProps) {
-  const { progress, recordQuizScore } = useProgress();
+  const { progress, recordQuizScore, recordQuestionOutcome } = useProgress();
   const [answers, setAnswers] = useState<Record<string, number>>({});
 
   const answeredCount = Object.keys(answers).length;
@@ -29,6 +29,11 @@ export function MiniQuiz({ lessonSlug, questions, nextLesson }: MiniQuizProps) {
 
   function handleSelect(questionId: string, optionIndex: number) {
     if (answers[questionId] !== undefined) return;
+    const question = questions.find((q) => q.id === questionId);
+    if (question) {
+      recordQuestionOutcome(questionId, optionIndex === question.correctIndex);
+    }
+
     const nextAnswers = { ...answers, [questionId]: optionIndex };
     setAnswers(nextAnswers);
 
@@ -46,13 +51,14 @@ export function MiniQuiz({ lessonSlug, questions, nextLesson }: MiniQuizProps) {
   }
 
   const bestScore = progress.quizScores[lessonSlug];
-  const passed = currentScore >= Math.ceil((questions.length * 2) / 3);
+  const passNeeded = Math.ceil((questions.length * 3) / 4);
+  const passed = currentScore >= passNeeded;
 
   return (
     <section className={styles.section} aria-labelledby="mini-quiz-heading" id="mini-quiz">
       <div className={styles.header}>
         <div>
-          <span className={styles.kicker}>Quick Check</span>
+          <span className={styles.kicker}>Deep Understanding Check</span>
           <h2 id="mini-quiz-heading" className={styles.heading}>
             Mini-Quiz ({questions.length} Questions)
           </h2>
@@ -65,8 +71,12 @@ export function MiniQuiz({ lessonSlug, questions, nextLesson }: MiniQuizProps) {
       </div>
 
       <p className={styles.intro}>
-        Click an option to check your understanding immediately. Scoring at least{' '}
-        {Math.ceil((questions.length * 2) / 3)}/{questions.length} marks this chapter complete.
+        Click an option to check immediately. Scoring at least {passNeeded}/{questions.length} marks
+        this section complete; any missed questions are saved automatically to your{' '}
+        <Link href="/progress" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+          Progress &amp; Weak Spots
+        </Link>{' '}
+        review deck.
       </p>
 
       <div className={styles.questionList}>
@@ -169,7 +179,7 @@ export function MiniQuiz({ lessonSlug, questions, nextLesson }: MiniQuizProps) {
             </button>
             {nextLesson && (
               <Link href={`/lesson/${nextLesson.slug}`} className={styles.nextBtn}>
-                Next: Ch {nextLesson.chapterNumber} →
+                Next: {nextLesson.sectionCode} →
               </Link>
             )}
           </div>

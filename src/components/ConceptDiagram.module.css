@@ -1,0 +1,236 @@
+.figure {
+  margin: 1.75rem 0;
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.caption {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 0.9rem;
+}
+
+.splitGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.panel {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.panelTitle {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.memBox {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.memInvalid {
+  opacity: 0.65;
+  border-style: dashed;
+  border-color: var(--danger-border);
+}
+
+.memActive {
+  border-color: var(--success-border);
+}
+
+.memHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.2rem;
+}
+
+.badgeErr {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--danger);
+  background: var(--bg-callout-err);
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+}
+
+.badgeOk {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--success);
+  background: var(--bg-callout-ok);
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+}
+
+.memRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.byteStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.byteCell {
+  min-width: 38px;
+  padding: 0.35rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.byteHighlight {
+  border-color: var(--accent);
+  background: var(--bg-callout-rust);
+}
+
+.byteIdx {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+}
+
+.note {
+  margin: 0.25rem 0 0;
+  font-size: 0.83rem;
+  line-height: 1.52;
+  color: var(--ink-secondary);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.timeRow {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) minmax(200px, 1.4fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+}
+
+.barOwner,
+.barShared,
+.barSharedEnd,
+.barMut {
+  padding: 0.25rem 0.6rem;
+  border-radius: 5px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.barOwner {
+  background: var(--bg-surface-subtle);
+  color: var(--ink-primary);
+}
+
+.barShared {
+  background: var(--bg-callout-ok);
+  color: var(--success);
+}
+
+.barSharedEnd {
+  background: var(--bg-callout-ok);
+  color: var(--success);
+  border: 1px dashed var(--success-border);
+}
+
+.barMut {
+  background: var(--bg-callout-rust);
+  color: var(--accent);
+}
+
+.flowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.65rem;
+}
+
+.flowCard {
+  flex: 1 1 170px;
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.flowTag {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.flowArrow {
+  display: flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.stackList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.matrixGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.65rem;
+}
+
+@media (max-width: 680px) {
+  .splitGrid,
+  .timeRow {
+    grid-template-columns: 1fr;
+  }
+
+  .flowArrow {
+    justify-content: center;
+    width: 100%;
+  }
+}
