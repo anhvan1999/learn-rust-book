@@ -162,7 +162,9 @@ export function SyllabusView() {
                     <div>
                       <span className={styles.trackMeta}>{track.chaptersLabel}</span>
                       <h2 className={styles.trackTitle}>{track.title}</h2>
-                      <p className={styles.trackDesc}>{track.description}</p>
+                      <p className={styles.trackDesc}>
+                        <InlineCodeText text={track.description} />
+                      </p>
                     </div>
                     <div className={styles.trackProgressBox}>
                       <span className={styles.trackProgress}>

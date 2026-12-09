@@ -12,7 +12,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · Ownership Move (`let s2 = s1;`)
+            Visual Model · Ownership Move (let s2 = s1;)
           </figcaption>
           <div className={styles.splitGrid}>
             <div className={styles.panel}>
@@ -83,18 +83,18 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · String Slice (`&amp;str`) Fat Pointer View
+            Visual Model · String Slice (&amp;str) Fat Pointer View
           </figcaption>
           <div className={styles.splitGrid}>
             <div className={styles.panel}>
-              <div className={styles.panelTitle}>Stack · `word: &amp;str` (16 bytes)</div>
+              <div className={styles.panelTitle}>Stack · word: &amp;str (16 bytes)</div>
               <div className={`${styles.memBox} ${styles.memActive}`}>
                 <div className={styles.memRow}><span>ptr</span><code>heap + 6 bytes →</code></div>
                 <div className={styles.memRow}><span>len</span><code>4 bytes</code></div>
               </div>
             </div>
             <div className={styles.panel}>
-              <div className={styles.panelTitle}>Heap · Owned by `s: String`</div>
+              <div className={styles.panelTitle}>Heap · Owned by s: String</div>
               <div className={styles.byteStrip}>
                 {['h', 'e', 'l', 'l', 'o', ' ', 'r', 'u', 's', 't'].map((ch, i) => (
                   <div
@@ -118,7 +118,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · Tagged Union Layout (`Option&lt;i32&gt;` vs Null-Pointer Optimization)
+            Visual Model · Tagged Union Layout (Option&lt;i32&gt; vs Null-Pointer Optimization)
           </figcaption>
           <div className={styles.flowRow}>
             <div className={styles.flowCard}>
@@ -161,7 +161,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · Why Pushing to a Full `Vec&lt;T&gt;` Invalidates Existing Element References
+            Visual Model · Why Pushing to a Full Vec&lt;T&gt; Invalidates Existing Element References
           </figcaption>
           <div className={styles.flowRow}>
             <div className={styles.flowCard}>
@@ -191,7 +191,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · UTF-8 Variable-Width Bytes in `String::from(&quot;Aé🦀&quot;)`
+            Visual Model · UTF-8 Variable-Width Bytes in String::from(&quot;Aé🦀&quot;)
           </figcaption>
           <div className={styles.byteStrip}>
             <div className={styles.byteCell}><span className={styles.byteIdx}>b0 · 1B</span><code>&apos;A&apos;</code></div>
@@ -208,7 +208,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · Railway Error Propagation with `?`
+            Visual Model · Railway Error Propagation with ?
           </figcaption>
           <div className={styles.timeline}>
             <div className={styles.timeRow}>
@@ -256,7 +256,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · Generic Lifetime `&apos;a` = Overlapping Scope Intersection
+            Visual Model · Generic Lifetime &apos;a = Overlapping Scope Intersection
           </figcaption>
           <div className={styles.timeline}>
             <div className={styles.timeRow}>
@@ -306,7 +306,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · Message Passing (`mpsc`) vs. Shared State (`Arc&lt;Mutex&lt;T&gt;&gt;`)
+            Visual Model · Message Passing (mpsc) vs. Shared State (Arc&lt;Mutex&lt;T&gt;&gt;)
           </figcaption>
           <div className={styles.splitGrid}>
             <div className={styles.panel}>
@@ -329,7 +329,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · Cooperative Async Execution (`Future::poll`)
+            Visual Model · Cooperative Async Execution (Future::poll)
           </figcaption>
           <div className={styles.flowRow}>
             <div className={styles.flowCard}>
@@ -354,7 +354,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · Dynamic Dispatch Fat Pointer (`Box&lt;dyn Draw&gt;`)
+            Visual Model · Dynamic Dispatch Fat Pointer (Box&lt;dyn Draw&gt;)
           </figcaption>
           <div className={styles.splitGrid}>
             <div className={styles.panel}>
@@ -380,7 +380,7 @@ export function ConceptDiagram({ id }: ConceptDiagramProps) {
       return (
         <figure className={styles.figure}>
           <figcaption className={styles.caption}>
-            Visual Model · Chapter 21 Bounded `ThreadPool` Architecture
+            Visual Model · Chapter 21 Bounded ThreadPool Architecture
           </figcaption>
           <div className={styles.flowRow}>
             <div className={styles.flowCard}>
