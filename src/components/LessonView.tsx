@@ -165,14 +165,14 @@ export function LessonView({ lesson, track, prevLesson, nextLesson }: LessonView
         </aside>
 
         <CodePlayground
-          key={lesson.slug}
+          key={`playground-${lesson.slug}`}
           lessonSlug={lesson.slug}
           config={lesson.playground}
           challenge={lesson.challenge}
         />
 
         <MiniQuiz
-          key={lesson.slug}
+          key={`quiz-${lesson.slug}`}
           lessonSlug={lesson.slug}
           questions={lesson.quiz}
           nextLesson={nextLesson}
